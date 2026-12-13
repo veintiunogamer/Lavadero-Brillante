@@ -152,7 +152,6 @@ html {
 
 /* Vista de perfil */
 .profile-page {
-    min-height: 80vh;
     padding: 2rem 1rem;
 }
 
@@ -786,11 +785,16 @@ html {
 }
 
 .main-footer {
+    margin-top: auto;
     text-align: center;
     padding: 1rem;
     background: var(--color-azul-bg);
     color: var(--color-blanco);
     font-size: 0.9rem;
+}
+
+.main-footer p {
+    margin-bottom: 0;
 }
 
 .card-form {

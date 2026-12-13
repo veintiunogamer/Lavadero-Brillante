@@ -8,7 +8,7 @@
     window.rolesData = @json($roles);
 </script>
 
-<div id="usuarios-root" class="d-flex justify-content-center align-items-start" style="min-height: 80vh; padding-top: 2rem;" x-data="typeof usuariosApp === 'function' ? usuariosApp() : {}" x-init='if (typeof usuariosApp === "function") initData(window.activeUsersData, window.inactiveUsersData, window.rolesData)'>
+<div id="usuarios-root" class="d-flex justify-content-center align-items-start" style="padding-top: 2rem;" x-data="typeof usuariosApp === 'function' ? usuariosApp() : {}" x-init='if (typeof usuariosApp === "function") initData(window.activeUsersData, window.inactiveUsersData, window.rolesData)'>
 
     <!-- Tabla con los usuarios -->
     <div class="card shadow-lg rounded-4 bg-white p-4 w-100" style="max-width: 1400px;">

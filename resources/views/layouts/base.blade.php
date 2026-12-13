@@ -42,7 +42,7 @@
 
     </head>
 
-    <body class="app-bg">
+    <body class="app-bg d-flex flex-column">
         
         @include('layouts.header')
         @include('layouts.main')
