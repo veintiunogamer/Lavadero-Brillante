@@ -2,7 +2,7 @@
 
 @section('content')
 
-    <div id="orders-root" class="d-flex justify-content-center align-items-start" style="min-height: 80vh; padding-top: 2rem;"
+    <div id="orders-root" class="d-flex justify-content-center align-items-start" style="padding-top: 2rem;"
         x-data="typeof orderFormApp === 'function' ? orderFormApp() : { showQuickViewModal: false, showStatusModal: false, showInvoiceModal: false }" x-init="typeof init === 'function' && init()">
 
         <div class="card shadow-lg rounded-4 bg-white p-4 w-100" style="max-width: 1400px;">
