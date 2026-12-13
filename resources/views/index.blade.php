@@ -424,9 +424,9 @@
                     </div>
 
                     <!--  Nuevo servicio -->
-                    <div class="d-flex flex-wrap service-item p-4 rounded-3 mt-4">
+                    <div class="d-flex flex-wrap service-item align-items-end row-gap-3 p-3 p-md-4 rounded-3 mt-4">
 
-                        <div class="col-lg-3 col-md-3 col-sm-12 px-2">
+                        <div class="col-12 col-sm-6 col-lg-3 px-2">
                             <label class="fw-bold mb-1">
                                 Categoría <span class="required">*</span>
                             </label>
@@ -439,7 +439,7 @@
                             </select>
                         </div>
 
-                        <div class="col-lg-3 col-md-3 col-sm-12 px-2">
+                        <div class="col-12 col-sm-6 col-lg-3 px-2">
                             <label class="fw-bold mb-1">
                                 Servicio <span class="required">*</span>
                             </label>
@@ -449,7 +449,7 @@
                             </select>
                         </div>
 
-                        <div class="col-lg-3 col-md-3 col-sm-12 px-2">
+                        <div class="col-12 col-sm-6 col-lg-2 px-2">
                             <label class="fw-bold mb-1">
                                 Cantidad <span class="required">*</span>
                             </label>
@@ -458,25 +458,19 @@
                                 step="1" data-field-name="Cantidad">
                         </div>
 
-                        <div class="col-lg-2 col-md-2 col-sm-12 px-2">
-
-                            <label class="fw-bold mb-1 d-flex justify-content-between align-items-center">
-                                <span class="price-label-text">
-                                    Precio <span class="required">*</span>
-                                </span>
-
-                                <button type="button" class="btn btn-outline-success btn-sm price-edit-btn"
-                                    title="Editar precio" style="padding: 2px 6px;">
+                        <div class="col-12 col-sm-6 col-lg-3 px-2">
+                            <label class="fw-bold mb-1">
+                                <span class="price-label-text">Precio</span> <span class="required">*</span>
+                            </label>
+                            <div class="d-flex gap-2">
+                                <input type="text" class="form-control required-field input-tall service-price price-input"
+                                    name="price" data-service-row="0" value="0.00" readonly data-field-name="Precio">
+                                <button type="button" class="btn btn-outline-success price-edit-btn input-tall px-3"
+                                    title="Editar precio">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
-
-                            </label>
-
-                            <input type="text" class="form-control required-field input-tall service-price price-input"
-                                name="price" data-service-row="0" value="0.00" readonly data-field-name="Precio">
-
+                            </div>
                         </div>
-
                     </div>
 
                     <!-- Descripción de la cita y notas adicionales -->
