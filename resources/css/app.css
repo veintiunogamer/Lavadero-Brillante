@@ -786,11 +786,16 @@ html {
 }
 
 .main-footer {
+    margin-top: auto;
     text-align: center;
     padding: 1rem;
     background: var(--color-azul-bg);
     color: var(--color-blanco);
     font-size: 0.9rem;
+}
+
+.main-footer p {
+    margin-bottom: 0;
 }
 
 .card-form {
