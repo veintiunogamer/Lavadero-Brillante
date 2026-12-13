@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div id="settings-root" class="d-flex justify-content-center align-items-start" style="min-height: 80vh; padding-top: 2rem;"
+<div id="settings-root" class="d-flex justify-content-center align-items-start" style="padding-top: 2rem;"
     x-data="typeof settingsApp === 'function' ? settingsApp() : {}"
     x-init='if (typeof settingsApp === "function") initData()'>
 

@@ -296,8 +296,7 @@ export class ServiceManager {
         if (!btnCol) {
 
             btnCol = document.createElement('div');
-            btnCol.className = 'col-lg-1 d-flex align-items-center px-2';
-            btnCol.style.paddingTop = '1.7rem';
+            btnCol.className = 'col-12 col-lg-1 d-flex justify-content-end px-2';
 
             row.appendChild(btnCol);
 
@@ -308,8 +307,9 @@ export class ServiceManager {
 
         const removeBtn = document.createElement('button');
 
-        removeBtn.className = 'remove-btn btn btn-sm btn-danger';
+        removeBtn.className = 'remove-btn btn btn-sm btn-danger input-tall';
         removeBtn.type = 'button';
+        removeBtn.title = 'Eliminar servicio';
         removeBtn.innerHTML = '<i class="fa-solid fa-times"></i>';
         removeBtn.addEventListener('click', () => this.removeRow(row));
 
