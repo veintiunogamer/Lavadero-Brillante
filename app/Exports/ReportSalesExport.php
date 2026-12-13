@@ -215,7 +215,7 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                 $detailsStartRow = $row + 3;
                 $sheet->mergeCells("A{$detailsStartRow}:C{$detailsStartRow}");
                 $sheet->setCellValue("A{$detailsStartRow}", 'NOMBRE');
-                $observationsEndColumn = $this->hideDate ? 'H' : 'I';
+                $observationsEndColumn = $this->hideDate ? 'G' : 'H';
                 $sheet->mergeCells("D{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}");
                 $sheet->setCellValue("D{$detailsStartRow}", 'OBSERVACIONES');
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getFont()
