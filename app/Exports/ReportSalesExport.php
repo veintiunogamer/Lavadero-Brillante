@@ -213,10 +213,11 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                 // Observaciones fuera de la tabla filtrable, después del resumen.
                 // Deja dos filas vacías entre el resumen de totales y el detalle.
                 $detailsStartRow = $row + 3;
+                $sheet->mergeCells("A{$detailsStartRow}:C{$detailsStartRow}");
                 $sheet->setCellValue("A{$detailsStartRow}", 'NOMBRE');
-                $observationsEndColumn = $this->hideDate ? 'D' : 'E';
-                $sheet->mergeCells("B{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}");
-                $sheet->setCellValue("B{$detailsStartRow}", 'OBSERVACIONES');
+                $observationsEndColumn = $this->hideDate ? 'H' : 'I';
+                $sheet->mergeCells("D{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}");
+                $sheet->setCellValue("D{$detailsStartRow}", 'OBSERVACIONES');
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getFont()
                     ->setBold(true)->getColor()->setRGB('FFFFFF');
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getFill()->setFillType(Fill::FILL_SOLID);
@@ -229,9 +230,10 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                 foreach ($this->orders as $order) {
                     $name = optional($order->user)->name ?? '--';
                     $observations = trim((string) ($order->vehicle_notes ?? '')) ?: '--';
+                    $sheet->mergeCells("A{$detailsRow}:C{$detailsRow}");
                     $sheet->setCellValue("A{$detailsRow}", $name);
-                    $sheet->mergeCells("B{$detailsRow}:{$observationsEndColumn}{$detailsRow}");
-                    $sheet->setCellValue("B{$detailsRow}", $observations);
+                    $sheet->mergeCells("D{$detailsRow}:{$observationsEndColumn}{$detailsRow}");
+                    $sheet->setCellValue("D{$detailsRow}", $observations);
                     $sheet->getStyle("A{$detailsRow}:{$observationsEndColumn}{$detailsRow}")->getBorders()->getAllBorders()
                         ->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('D1D5DB');
                     $sheet->getStyle("A{$detailsRow}")->getFont()->setBold(true);
