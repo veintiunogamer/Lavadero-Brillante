@@ -17,12 +17,13 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles, WithCustomStartCell, WithDrawings, WithEvents, WithColumnWidths
 {
+    use StylesReportSheet;
+
     private Collection $orders;
     private OrderReportService $reportService;
     private array $company;
@@ -138,24 +139,16 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                 $sheet->setCellValue('C2', ($this->company['nif'] ?? '') . ' | ' . ($this->company['address'] ?? '') . ' | ' . ($this->company['city'] ?? ''));
                 $sheet->setCellValue('C3', 'Fecha: ' . $this->periodLabel);
 
-                $sheet->getStyle('C1')->getFont()->setBold(true)->setSize(16);
-                $sheet->getStyle('C2:C3')->getFont()->setSize(10);
-                $sheet->getStyle('C1:C3')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-
-                $sheet->getRowDimension(1)->setRowHeight(30);
-                $sheet->getRowDimension(2)->setRowHeight(20);
-                $sheet->getRowDimension(3)->setRowHeight(20);
-                $sheet->getRowDimension(4)->setRowHeight(20);
-                $sheet->getRowDimension(5)->setRowHeight(10);
-                $sheet->freezePane('A7');
-                $sheet->setAutoFilter("A6:{$lastColumn}6");
-                $sheet->getRowDimension(6)->setRowHeight(30);
+                $this->formatReportSheet($sheet, $lastColumn, $dataEndRow);
                 $sheet->getSheetView()->setZoomScale(90);
 
                 $lastDataRow = max(7, $dataEndRow);
                 $dateColumn = $this->hideDate ? null : 'A';
                 $entryColumn = $this->hideDate ? 'A' : 'B';
                 $exitColumn = $this->hideDate ? 'B' : 'C';
+                $phoneColumn = $this->hideDate ? 'D' : 'E';
+                $sheet->getStyle("{$phoneColumn}7:{$phoneColumn}{$lastDataRow}")
+                    ->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
                 if ($dateColumn !== null) {
                     $sheet->getStyle("{$dateColumn}7:{$dateColumn}{$lastDataRow}")
                         ->getNumberFormat()->setFormatCode('dd/mm/yyyy');
@@ -165,7 +158,9 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
 
                 $sheet->mergeCells("A{$summaryStartRow}:{$lastColumn}{$summaryStartRow}");
                 $sheet->setCellValue("A{$summaryStartRow}", 'RESUMEN DEL REPORTE');
-                $sheet->getStyle("A{$summaryStartRow}:{$lastColumn}{$summaryStartRow}")->getFont()->setBold(true)->setSize(14);
+                $sheet->getStyle("A{$summaryStartRow}:{$lastColumn}{$summaryStartRow}")->getFont()->setBold(true)->setSize(16);
+                $sheet->getStyle("A{$summaryStartRow}")->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
                 $sheet->getStyle("A{$summaryStartRow}:{$lastColumn}{$summaryStartRow}")->getFill()->setFillType(Fill::FILL_SOLID);
                 $sheet->getStyle("A{$summaryStartRow}:{$lastColumn}{$summaryStartRow}")->getFill()->getStartColor()->setRGB('DBEAFE');
                 $sheet->getRowDimension($summaryStartRow)->setRowHeight(30);
@@ -190,8 +185,8 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                             : number_format((float) $item['value'], 2, ',', '.') . ' €')
                         : $item['value']);
 
-                    $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->getFont()->setBold(true);
-                    $sheet->getRowDimension($row)->setRowHeight(24);
+                    $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->getFont()->setBold(true)->setSize(16);
+                    $sheet->getRowDimension($row)->setRowHeight(34);
                     $sheet->getStyle("A{$row}:{$lastColumn}{$row}")->getAlignment()
                         ->setVertical(Alignment::VERTICAL_CENTER)
                         ->setIndent(1);
@@ -219,16 +214,16 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                 $sheet->mergeCells("D{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}");
                 $sheet->setCellValue("D{$detailsStartRow}", 'OBSERVACIONES');
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getFont()
-                    ->setBold(true)->getColor()->setRGB('FFFFFF');
+                    ->setBold(true)->setSize(16)->getColor()->setRGB('FFFFFF');
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getFill()->setFillType(Fill::FILL_SOLID);
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getFill()->getStartColor()->setRGB('000000');
                 $sheet->getStyle("A{$detailsStartRow}:{$observationsEndColumn}{$detailsStartRow}")->getAlignment()
                     ->setVertical(Alignment::VERTICAL_CENTER)->setIndent(1);
-                $sheet->getRowDimension($detailsStartRow)->setRowHeight(24);
+                $sheet->getRowDimension($detailsStartRow)->setRowHeight(34);
 
                 $detailsRow = $detailsStartRow + 1;
                 foreach ($this->orders as $order) {
-                    $name = optional($order->user)->name ?? '--';
+                    $name = optional($order->client)->name ?? '--';
                     $observations = trim((string) ($order->vehicle_notes ?? '')) ?: '--';
                     $sheet->mergeCells("A{$detailsRow}:C{$detailsRow}");
                     $sheet->setCellValue("A{$detailsRow}", $name);
@@ -236,62 +231,44 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
                     $sheet->setCellValue("D{$detailsRow}", $observations);
                     $sheet->getStyle("A{$detailsRow}:{$observationsEndColumn}{$detailsRow}")->getBorders()->getAllBorders()
                         ->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('D1D5DB');
+                    $sheet->getStyle("A{$detailsRow}:{$observationsEndColumn}{$detailsRow}")->getFont()->setSize(16);
                     $sheet->getStyle("A{$detailsRow}")->getFont()->setBold(true);
                     $sheet->getStyle("A{$detailsRow}:{$observationsEndColumn}{$detailsRow}")->getAlignment()->setVertical(Alignment::VERTICAL_TOP)->setWrapText(true);
                     $sheet->getStyle("A{$detailsRow}:{$observationsEndColumn}{$detailsRow}")->getAlignment()->setIndent(1);
-                    $sheet->getRowDimension($detailsRow)->setRowHeight(30);
+                    $sheet->getRowDimension($detailsRow)->setRowHeight(48);
                     $detailsRow++;
                 }
 
-                // Horas de entrada y salida centradas y la fila de órdenes alineada a la izquierda.
+                // Horas de entrada y salida centradas.
                 $hoursColumns = $this->hideDate ? 'A7:B' : 'B7:C';
                 $sheet->getStyle($hoursColumns . max(7, $dataEndRow))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 $ordersRow = $summaryStartRow + 6;
+                $sheet->getStyle("A{$ordersRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
                 $sheet->getStyle("F{$ordersRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
             },
-        ];
-    }
-
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            6 => [
-                'font' => ['color' => ['rgb' => 'FFFFFF'], 'bold' => true],
-                'fill' => [
-                    'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '000000']
-                ],
-                'alignment' => [
-                    'horizontal' => Alignment::HORIZONTAL_CENTER,
-                    'vertical' => Alignment::VERTICAL_CENTER,
-                ],
-            ],
         ];
     }
 
     public function columnWidths(): array
     {
         $widths = [
-            16, // Fecha
-            12, // Entrada
-            12, // Salida
-            42, // Nombre
-            14, // Teléfono
-            14, // Matrícula
-            26, // Categoría
-            9,  // Flota
-            68, // Servicios
-            20, // Detallador (sección inferior)
-            13, // Importe
-            11, // IVA
-            22, // Descuento
-            28, // Estado de pago
-            18, // Forma de pago
-            13, // Estado
-            13, // Total
+            21, // Fecha
+            20, // Entrada
+            16, // Salida
+            60, // Nombre
+            26, // Teléfono
+            24, // Matrícula
+            32, // Categoría
+            16, // Flota
+            80, // Servicios
+            22, // Importe
+            18, // IVA
+            25, // Descuento
+            32, // Estado de pago
+            32, // Forma de pago
+            24, // Estado
+            22, // Total
         ];
-
-        array_splice($widths, 9, 1);
 
         if ($this->hideDate) {
             array_shift($widths);

@@ -16,11 +16,11 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class ReportClientsExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles, WithCustomStartCell, WithDrawings, WithEvents, WithColumnWidths
 {
+    use StylesReportSheet;
+
     private Collection $clients;
     private array $company;
     private string $periodLabel;
@@ -104,50 +104,27 @@ class ReportClientsExport implements FromCollection, WithHeadings, WithMapping, 
                 $sheet->setCellValue('C2', ($this->company['nif'] ?? '') . ' | ' . ($this->company['address'] ?? '') . ' | ' . ($this->company['city'] ?? ''));
                 $sheet->setCellValue('C3', 'Periodo: ' . $this->periodLabel);
 
-                $sheet->getStyle('C1')->getFont()->setBold(true)->setSize(16);
-                $sheet->getStyle('C2:C3')->getFont()->setSize(10);
-                $sheet->getStyle('C1:C3')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-
-                $sheet->getRowDimension(1)->setRowHeight(30);
-                $sheet->getRowDimension(2)->setRowHeight(20);
-                $sheet->getRowDimension(3)->setRowHeight(20);
-                $sheet->getRowDimension(4)->setRowHeight(20);
-                $sheet->getRowDimension(5)->setRowHeight(10);
-                $sheet->freezePane('A7');
-                $sheet->setAutoFilter('A6:H6');
+                $lastRow = 6 + $this->clients->count();
+                $this->formatReportSheet($sheet, 'H', $lastRow);
+                if ($lastRow >= 7) {
+                    $sheet->getStyle("B7:B{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+                }
                 $sheet->getSheetView()->setZoomScale(90);
             },
-        ];
-    }
-
-    public function styles(Worksheet $sheet)
-    {
-        return [
-            6 => [
-                'font' => ['color' => ['rgb' => 'FFFFFF'], 'bold' => true],
-                'fill' => [
-                    'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '000000']
-                ],
-                'alignment' => [
-                    'horizontal' => Alignment::HORIZONTAL_CENTER,
-                    'vertical' => Alignment::VERTICAL_CENTER,
-                ],
-            ],
         ];
     }
 
     public function columnWidths(): array
     {
         return [
-            'A' => 24,
-            'B' => 14,
-            'C' => 16,
-            'D' => 18,
-            'E' => 10,
-            'F' => 10,
-            'G' => 16,
-            'H' => 14,
+            'A' => 44,
+            'B' => 26,
+            'C' => 24,
+            'D' => 32,
+            'E' => 16,
+            'F' => 16,
+            'G' => 31,
+            'H' => 28,
         ];
     }
 }
